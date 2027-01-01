@@ -1,25 +1,25 @@
 # stilo - istruzioni di realizzazione
 
-Versione 0.1 del documento - 01/01/2027. Da costruire con fabbrica 0.5. "stilo" è un nome provvisorio (punto 1).
+Versione 0.2 del documento - 01/01/2027. Da costruire con fabbrica 0.5. Dalla 0.1: stilo nella stessa app di abaco, interruttore "Mostra nel testo".
 
-App **nautargo** per aprire, scrivere e correggere documenti Word: si chiede a parole, le modifiche appaiono nel testo come revisioni, si accettano o si rifiutano una per una.
+La parte di abaco, app **nautargo**, per aprire, scrivere e correggere documenti Word: si chiede a parole, si vede ogni modifica, nulla è definitivo senza conferma.
 
 **Etichette**: [deciso] confermato dall'autore; [provato] verificato, esito nella sezione C; [proposto] si fa così finché l'autore non cambia; [da verificare] non ancora provato.
 
-**Stato**: prove tecniche concluse, nessuna app ancora costruita.
+**Stato**: prove tecniche concluse, nulla ancora costruito.
 
 ## A. Scelte di fondo
 
-1. **Nome** [proposto]: stilo, lo strumento antico per scrivere, accanto ad abaco e lucido. Omonimi non controllati.
+1. **Nome** [deciso]: stilo, lo strumento antico per scrivere, accanto ad abaco e lucido. Omonimi non controllati.
 2. **Motore** [proposto, provato]: lo stesso di abaco, OnlyOffice tramite `ranuts/document`, stesso commit. L'editor di testi è già dentro: non si aggiunge nulla.
-3. **App separata da abaco** [proposto]: repo e sottodominio propri, `stilo.nautargo.com`. Motivi: un'app per un problema, archivi separati (B30), il foglio non rischia regressioni. Costo: il motore è pubblicato due volte, circa 458 MB ciascuna, entro il limite di 1 GB di GitHub Pages.
-4. **Codice in comune** [proposto]: si parte copiando abaco (guscio, cornice, Recenti, copie dell'originale, chiave, due vie dell'assistente). Una libreria condivisa si valuta solo se le due copie cominciano a divergere.
+3. **Stessa app di abaco** [proposto, provato nel motore]: una repo, un indirizzo, un motore. In alto si passa da abaco (fogli) a stilo (documenti). Misure: delle 2.394 righe di abaco, 1.140 (47,62%) valgono come sono, 702 (29,32%) si adattano, 552 (23,06%) sono solo per i fogli. Due app separate vorrebbero dire tenere allineate due copie di circa 1.800 righe e pubblicare due volte 458 MB.
+4. **Aperti insieme** [provato]: un foglio e un documento, ciascuno nella sua cornice, si modificano e si salvano senza disturbarsi. Memoria JavaScript da 42 MB (solo foglio) a 163 MB (tutti e due, dopo vari cambi). Il primo documento scarica circa 32 MB in più, non compressi; chi usa solo i fogli non li scarica.
 5. **Licenza** [conseguenza del motore]: AGPL-3.0 con codice pubblico, come abaco.
-6. **Nota**: le istruzioni di abaco, punto 13, mettevano fra gli accantonati un editor leggero per i testi. Questo progetto lo riapre con un editor completo.
+6. **Deroghe**: a "un'app, un problema" e a B30 (un sottodominio per app). Le istruzioni di abaco, punto 13, mettevano i testi fra gli accantonati: vanno aggiornate.
 
 ## B. Confini
 
-7. **folio** è per gli appunti, **plico** legge e annota i PDF, **abaco** lavora sui fogli. stilo lavora solo su documenti di testo e restituisce file Word.
+7. **folio** è per gli appunti, **plico** legge e annota i PDF, **abaco** lavora sui fogli. stilo lavora su documenti di testo e restituisce file Word.
 8. **Fuori dalla 0.1**: scrittura a più mani, stampa unione, macro, file con password, sincronizzazione, immagini create dall'assistente.
 
 ## C. Esiti delle prove (01/01/2027)
@@ -39,6 +39,8 @@ Motore di abaco costruito senza modifiche, Chromium su computer, in locale. File
 | 17 | Modifiche in blocco | 300 sostituzioni in un documento da 6.007 paragrafi: 1,28 secondi; lettura di tutto il testo: 0,93 secondi |
 | 18 | PDF | esportato dal motore, 64 KB, caratteri incorporati |
 | 19 | Rete | nessuna chiamata verso l'esterno |
+| 19b | Rifiutare solo le proprie | rifiutate le revisioni dell'assistente il testo torna com'era, quelle di un altro autore restano |
+| 19c | Foglio e documento insieme | vedi punto 4; passando dall'uno all'altro nella stessa cornice servono da 2,56 a 3,00 secondi e il file precedente si chiude: per questo le cornici sono due |
 
 20. **Non provato**: Word vero, telefono, Safari, Firefox, risposte vere dell'assistente. I file salvati con revisioni si aprono in LibreOffice.
 
@@ -53,11 +55,21 @@ Motore di abaco costruito senza modifiche, Chromium su computer, in locale. File
 
 ## E. Come lavora l'assistente
 
-27. **Idea centrale** [proposto]: in un testo l'anteprima migliore è il testo stesso. La proposta entra come revisione, che per sua natura non è definitiva finché non si accetta.
-28. **Percorso**: richiesta, mappa, risposta, controllo del codice, revisioni nel documento, accetta o rifiuta. L'assistente non scrive mai direttamente: lo fa il codice, con le sole operazioni previste.
+27. **Regola** [deciso]: ogni modifica è visibile e si conferma. Il pannello elenca sempre le proposte; l'interruttore "Mostra nel testo" le fa comparire anche nel documento, come revisioni.
+28. **Interruttore "Mostra nel testo"** [proposto], spento la prima volta, poi ricorda l'ultima scelta:
+
+| Momento | Spento | Acceso |
+|---|---|---|
+| arriva la proposta | elenco nel pannello con Prima e Dopo; il documento non cambia | stesso elenco, e nel testo barrato e sottolineato colorati |
+| si decide | spunte e "Applica" | Accetta o Rifiuta, per ognuna o per tutte |
+| dopo la conferma | testo definitivo, un solo Annulla | testo definitivo; Annulla torna indietro |
+| si salva con proposte in sospeso | il file non le contiene | l'app chiede: accetta, rifiuta, o lascia come revisioni |
+| si cambia l'interruttore | le proposte in sospeso entrano nel testo come revisioni | le revisioni in sospeso escono dal testo e restano nel pannello |
+
+Il codice esegue solo le operazioni previste e ricontrolla il testo prima di scrivere: se un paragrafo è cambiato nel frattempo, la proposta torna "da rivedere".
 29. **Operazioni**:
 
-| Tipo | Che cosa fa | Come appare |
+| Tipo | Che cosa fa | Come appare con l'interruttore acceso |
 |---|---|---|
 | `sostituisci` | in un paragrafo, un testo esatto con un altro | revisione |
 | `riscrivi` | un paragrafo intero; il codice segna solo le parole cambiate | revisione |
@@ -78,10 +90,10 @@ Motore di abaco costruito senza modifiche, Chromium su computer, in locale. File
 
 ## F. Schermate
 
-38. **Inizio**: Apri un documento, Documento nuovo, Recenti.
-39. **Documento**: barra sottile (nome, stato, Annulla, Ripeti, Assistente, Salva), motore a tutto spazio con i colori dell'app.
-40. **Assistente**: pannello a destra su computer, dal basso su telefono. Sotto ogni risposta l'elenco delle proposte; toccandone una il documento ci va.
-41. **Decidere**: Accetta e Rifiuta su ogni proposta, "Accetta tutte" e "Rifiuta tutte" per gruppo. Agiscono solo sulle revisioni dell'assistente.
+38. **Inizio**: Apri un file (la parte giusta si sceglie dal tipo), Foglio nuovo, Documento nuovo, Recenti comuni.
+39. **Barra**: selettore abaco | stilo con il nome del file aperto in ciascuno, stato, Annulla, Ripeti, Assistente, Salva. Passando da uno all'altro entrambi restano aperti. "Apri in un'altra finestra" per averli affiancati [da verificare].
+40. **Assistente**: un solo pannello, a destra su computer, dal basso su telefono; lavora sul file in vista. Toccando una proposta il documento va a quel punto.
+41. **Decidere**: come al punto 28. Accetta e Rifiuta agiscono solo sulle revisioni dell'assistente.
 42. **Impostazioni**: tema e palette, splash, assistente, il tuo nome nelle revisioni (oggi il motore scrive "Guest"), versione, Guida.
 43. **Telefono**: leggere, chiedere, decidere sulle proposte. La scrittura lunga è pensata per il computer.
 
@@ -89,20 +101,20 @@ Motore di abaco costruito senza modifiche, Chromium su computer, in locale. File
 
 44. **Formati nella 0.1** [proposto]: .docx completo; .doc, .rtf e .txt si aprono e si salvano come .docx; .docm in sola lettura, con la stessa aggiunta di una riga fatta per i .xlsm; esporta in PDF.
 45. **Salvataggio**: come abaco, sul file di partenza dove il browser lo permette, altrimenti scaricando. Copia dell'originale prima del primo salvataggio.
-46. **Proposte in sospeso**: al salvataggio l'app chiede se accettarle, rifiutarle o lasciarle nel file come revisioni, utile per mandarle a un collega.
+46. **Proposte in sospeso**: come al punto 28. Lasciarle come revisioni serve per mandarle a un collega.
 
 ## H. Sessioni
 
 | Sessione | Obiettivo | Fatto quando |
 |---|---|---|
-| S0 | repo, motore di abaco, apertura e salvataggio di prova | un .docx si apre dal sottodominio |
+| S0 | in abaco: seconda cornice, selettore, apertura e salvataggio di prova di un .docx | foglio e documento aperti insieme, prove di abaco ancora verdi |
 | S1 | logica separata: mappa, controllo, operazioni, confronto a parole, con prove | prove verdi su tutti i tipi del punto 29 |
-| Aspetto | marchio e palette in più varianti | scelta fatta |
+| Aspetto | selettore e marchio di stilo; le palette restano quelle di abaco | scelta fatta |
 | S2 | Inizio, Documento, salvataggio, Recenti, PDF | apri, modifica, salva, riapri in Word senza avvisi |
 | S3 | assistente con le due vie, proposte nel testo | storie della sezione J superate con risposte vere |
 | S4 | dotazione fabbrica (R1-R11), Guida, revisioni | versione 0.1 |
 
-47. **Peso**: togliere da stilo gli editor di fogli, presentazioni e PDF, e da abaco quello dei testi [da verificare che il motore lo permetta].
+47. **Peso**: si possono togliere gli editor di presentazioni e PDF [da verificare che il motore lo permetta].
 
 ## I. Collegamento al motore
 
@@ -127,7 +139,7 @@ function passo(M, modifiche) {
 }
 ```
 
-50. Lettura: `GetAllParagraphs()`, `GetText()`, `GetStyle()`, `GetInternalId()`. Ricerca: `paragrafo.Search(testo, true)`. Revisioni: `GetTrackRevisionsManager()` per l'elenco con l'autore, `AcceptRevisionChange(r)` e `RejectRevisionChange(r)` per decidere (il rifiuto non è ancora provato).
+50. Lettura: `GetAllParagraphs()`, `GetText()`, `GetStyle()`, `GetInternalId()`. Ricerca: `paragrafo.Search(testo, true)`. Revisioni: `GetTrackRevisionsManager()` per l'elenco con l'autore, `AcceptRevisionChange(r)` e `RejectRevisionChange(r)` per decidere. Dopo ogni decisione l'elenco va riletto: una può chiuderne altre.
 51. Sono funzioni interne: versione fissata e prova automatica che le controlla, come in abaco.
 
 ## J. Storie d'uso per il collaudo
@@ -145,14 +157,14 @@ function passo(M, modifiche) {
 | Un documento reale perde qualcosa al salvataggio | copia dell'originale; prova in Word su file veri non riservati prima della 0.1 |
 | Impaginazione diversa da Word | avviso nella Guida; per la versione definitiva conta Word |
 | Proposte lasciate nel file per distrazione | domanda al salvataggio (punto 46) |
-| Due copie del codice comune | correzioni annotate nelle "Scelte orizzontali" dell'handoff |
+| Un difetto di stilo tocca anche abaco | file separati per fogli e documenti, prove di entrambi prima di ogni pubblicazione |
+| Troppa memoria su telefono | su telefono un solo file aperto per volta, finché non è misurato |
 
 ## L. Punti aperti
 
 In assenza di risposta vale (a).
 
-57. **Nome**: (a) stilo, (b) glossa, (c) calamo, (d) altro.
-58. **Dove vive**: (a) app separata da abaco, (b) un'unica app per fogli e testi.
-59. **Proposte dell'assistente**: (a) subito nel testo come revisioni, (b) prima nel pannello e nel testo solo dopo "Applica".
-60. **Uso prevalente**, per scegliere le richieste pronte: (a) lettere e relazioni, (b) contratti e documenti tecnici, (c) entrambi.
-61. **Repo**: (a) una nuova, `stilo`, (b) questa.
+57. **Stessa app**: (a) sì, come al punto 3, (b) separate.
+58. **Indirizzo**: (a) resta `abaco.nautargo.com`, così Recenti e chiave già salvati non si perdono, (b) un indirizzo nuovo per tutti e due.
+59. **Uso prevalente**, per scegliere le richieste pronte: (a) lettere e relazioni, (b) contratti e documenti tecnici, (c) entrambi.
+60. **Dopo la 0.1**, richieste che usano tutti e due i file, per esempio "riporta nella relazione il totale del foglio": (a) sì, (b) no.
